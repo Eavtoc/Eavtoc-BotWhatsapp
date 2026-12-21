@@ -1,5 +1,5 @@
 const { S_WHATSAPP_NET } = require('@adiwajshing/baileys');
-const Jimp = require('jimp');
+const sharp = require('sharp');
 
 let handler = async (m, { conn }) => {
    try {
@@ -40,10 +40,7 @@ handler.botAdmin = true
 module.exports = handler
 
 async function generateProfilePicture(buffer) {
-    const jimp_1 = await Jimp.read(buffer);
-    const minz = jimp_1.getWidth() > jimp_1.getHeight() ? jimp_1.resize(720, Jimp.AUTO) : jimp_1.resize(Jimp.AUTO, 720);
-    const jimp_2 = await Jimp.read(await minz.getBufferAsync(Jimp.MIME_JPEG));
-    return {
-        img: await minz.getBufferAsync(Jimp.MIME_JPEG)
-    };
+    const meta = await sharp(buffer).metadata();
+    const img = await sharp(buffer).resize(meta.width > meta.height ? { width: 720 } : { height: 720 }).jpeg().toBuffer();
+    return { img };
 }

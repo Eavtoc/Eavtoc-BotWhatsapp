@@ -1,5 +1,5 @@
 const { S_WHATSAPP_NET } = require('@adiwajshing/baileys');
-const jimp = require('jimp');
+const sharp = require('sharp');
 
 let handler = async (m, { conn, command, usedPrefix }) => {
     let q = m.quoted ? m.quoted : m;
@@ -44,12 +44,8 @@ handler.owner = true;
 module.exports = handler;
 
 async function pepe(media) {
-    const image = await jimp.read(media);
-    const min = image.getWidth();
-    const max = image.getHeight();
-    const cropped = image.crop(0, 0, min, max);
     return {
-        img: await cropped.scaleToFit(720, 720).getBufferAsync(jimp.MIME_JPEG),
-        preview: await cropped.normalize().getBufferAsync(jimp.MIME_JPEG)
+        img: await sharp(media).resize(720, 720, { fit: 'inside' }).jpeg().toBuffer(),
+        preview: await sharp(media).normalize().jpeg().toBuffer()
     };
 }

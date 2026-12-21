@@ -1,9 +1,8 @@
-const jimp = require('jimp')
-
+const sharp = require('sharp');
+const fetch = require('node-fetch');
 const resize = async (image, width, height) => {
-    const read = await jimp.read(image);
-    const data = await read.resize(width, height).getBufferAsync(jimp.MIME_JPEG);
-    return data;
+    const buf = Buffer.isBuffer(image) ? image : /^https?:\/\//.test(image) ? Buffer.from(await (await fetch(image)).arrayBuffer()) : image;
+    return sharp(buf).resize(width, height).jpeg().toBuffer();
 };
 
 const {

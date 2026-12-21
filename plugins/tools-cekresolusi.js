@@ -1,4 +1,4 @@
-const jimp = require("jimp")
+const sharp = require("sharp")
 const uploadImage = require("../lib/uploadImage.js")
 const uploadFile = require("../lib/uploadFile.js")
 
@@ -12,9 +12,9 @@ let media = await q.download()
 let isMedia = /image\/(png|jpe?g|gif)|video\/mp4/.test(mime)
 let link = await (isMedia ? uploadImage : uploadImage)(media)
 
-let source = await jimp.read(await link)
-let height = await source.getHeight()
-let width = await source.getWidth()
+let meta = await sharp(media).metadata()
+let height = meta.height
+let width = meta.width
 
 m.reply(`*_RESOLUSI:_* ${width} x ${height}
 
