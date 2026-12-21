@@ -1,8 +1,8 @@
-global.owner = ['6283892608057','6283820512521']  
-global.mods = ['6283892608057','6283820512521'] 
-global.prems = ['6283892608057','6283820512521']
-global.nameowner = 'Eavtoc','Gina'
-global.numberowner = '6283892608057','6283820512521'
+global.owner = ['6285174137427','62895605607575']  
+global.mods = ['6285174137427'] 
+global.prems = ['6285174137427']
+global.nameowner = 'Eavtoc'
+global.numberowner = '6285174137427'
 global.mail = 'eavtoc@gmail.com','naa@gmail.com'
 global.gc = 'https://eavtoc.taplink.ws/'
 global.instagram = 'https://instagram.com/eavtoc_a','https://instagram.com/naa'
