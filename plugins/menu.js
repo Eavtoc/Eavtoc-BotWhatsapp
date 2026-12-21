@@ -119,7 +119,7 @@ let handler = async (m, { conn, usedPrefix: _p, args = [], command }) => {
             let text = menuList.replace(new RegExp(`%(${Object.keys(replace).sort((a, b) => b.length - a.length).join`|`})`, 'g'), 
                 (_, name) => '' + replace[name])
 
-            await conn.sendMessage(m.chat, { image: require('fs').readFileSync('./menu-logo.png'), caption: text, mentions: [m.sender] }, { quoted: m })
+            await conn.sendMessage(m.chat, { image: require('fs').readFileSync('./menu-logo.png'), jpegThumbnail: await require('sharp')('./menu-logo.png').resize(200,200).jpeg({quality:60}).toBuffer(), caption: text, mentions: [m.sender] }, { quoted: m })
             return
         }
 
@@ -176,7 +176,7 @@ let handler = async (m, { conn, usedPrefix: _p, args = [], command }) => {
         let text = menuCategory.replace(new RegExp(`%(${Object.keys(replace).sort((a, b) => b.length - a.length).join`|`})`, 'g'), 
             (_, name) => '' + replace[name])
 
-        await conn.sendMessage(m.chat, { image: require('fs').readFileSync('./menu-logo.png'), caption: text, mentions: [m.sender] }, { quoted: m })
+        await conn.sendMessage(m.chat, { image: require('fs').readFileSync('./menu-logo.png'), jpegThumbnail: await require('sharp')('./menu-logo.png').resize(200,200).jpeg({quality:60}).toBuffer(), caption: text, mentions: [m.sender] }, { quoted: m })
     } catch (e) {
         conn.reply(m.chat, 'Maaf, menu sedang error', m)
         console.error(e)

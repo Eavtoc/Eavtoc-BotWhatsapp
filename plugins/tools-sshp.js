@@ -1,9 +1,13 @@
-// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
-const {disabled}=require('../lib/free');
-let handler=disabled('Fitur ini belum ada pengganti gratisnya, jadi dimatikan rapi di versi gratis.');
+// Versi gratis tanpa API key: screenshot thum.io ukuran HP/tablet
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+  if (!text) throw `Contoh: ${usedPrefix + command} https://eavtoc.my.id`;
+  let url = text.trim(); if (!/^https?:\/\//.test(url)) url = 'https://' + url;
+  await m.reply(global.wait);
+  let size = command === 'sstablet' ? 'width/768/crop/1024' : 'width/390/crop/844';
+  await conn.sendFile(m.chat, `https://image.thum.io/get/${size}/wait/5/` + url, 'sshp.png', url, m);
+};
 handler.help = ['sshp', 'sshandphone', 'sstablet'];
 handler.tags = ['tools'];
-handler.command = ['sshp', 'sshandphone', 'sstablet',];
+handler.command = ['sshp', 'sshandphone', 'sstablet'];
 handler.limit = true;
-handler.fail = null;
-module.exports=handler;
+module.exports = handler;

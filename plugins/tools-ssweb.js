@@ -1,9 +1,12 @@
-// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
-const {disabled}=require('../lib/free');
-let handler=disabled('Fitur ini belum ada pengganti gratisnya, jadi dimatikan rapi di versi gratis.');
-handler.help = ['ssweb','sspc'];
+// Versi gratis tanpa API key: screenshot thum.io
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+  if (!text) throw `Contoh: ${usedPrefix + command} https://eavtoc.my.id`;
+  let url = text.trim(); if (!/^https?:\/\//.test(url)) url = 'https://' + url;
+  await m.reply(global.wait);
+  await conn.sendFile(m.chat, 'https://image.thum.io/get/width/1280/crop/720/wait/5/' + url, 'ssweb.png', url, m);
+};
+handler.help = ['ssweb', 'sspc'];
 handler.tags = ['tools'];
-handler.command = ['ssweb', 'sspc', 'ss',];
+handler.command = ['ssweb', 'sspc', 'ss'];
 handler.limit = true;
-handler.fail = null;
-module.exports=handler;
+module.exports = handler;
