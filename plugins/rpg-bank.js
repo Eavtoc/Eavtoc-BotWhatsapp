@@ -31,7 +31,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
                         mediaType: 1,
                         previewType: 0,
                         renderLargerThumbnail: true,
-                        thumbnailUrl: 'https://files.catbox.moe/s7y8c4.jpg',
                         sourceUrl: ''
                     }
                 }, 

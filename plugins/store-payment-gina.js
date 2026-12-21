@@ -1,27 +1,10 @@
-let fetch = require('node-fetch')
-
-let handler = async (m, { conn, command }) => {
-    let buffer = await fetch(`https://i.supa.codes/GC_MZ`).then(res => res.buffer())
-    conn.sendFile(m.chat, buffer, 'hasil.jpg', `
-⤷ pay e-walletˎˊ˗
-
-✦ dana          ➜ 083820512521
-✦ gopay        ➜ 083820512521
-✦ s-pay         ➜ 083820512521
-✦ sea bank  ➜ 901520627910
-
-ᝰ.ᐟ
-ⓘ fee e-walet rp.150p
-ⓘ fee bank ke dana rp.500p
-ⓘ bukti transaksi harap di lampirkan .ᐟ
-ⓘ salah tf bukan salah saya .ᐟ
-
-「 terimakasih 𖹭」
-
-`, m)
-}
-
-handler.help = ['paymentnaa/qrisnaa']
-handler.tags = ['store']
-handler.command = /^(Qris|qris|Payment|paymentnaa|qrisnaa|pay|Pay|payment)$/
-module.exports = handler
+const fs = require('fs');
+const sharp = require('sharp');
+let handler = async (m, { conn }) => {
+  let img = fs.readFileSync('./qris-eavtoc.png');
+  await conn.sendMessage(m.chat, { image: img, caption: 'Silahkan scan QRIS ini untuk pembayaran ke EAVTOC DE AUTH. Kirim bukti pembayaran setelah transfer.', jpegThumbnail: await sharp(img).resize(200, 200).jpeg({ quality: 60 }).toBuffer() }, { quoted: m });
+};
+handler.help = ['payment/qris'];
+handler.tags = ['store'];
+handler.command = /^(qris|payment|pay)$/i;
+module.exports = handler;
