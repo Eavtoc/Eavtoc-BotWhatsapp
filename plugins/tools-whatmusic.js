@@ -8,7 +8,11 @@ let handler = async (m) => {
   let mime = (q.msg || q).mimetype || '';
   if (!/audio|video/.test(mime)) throw 'Kirim atau balas audio/video dengan perintah .whatmusic';
   await m.reply(global.wait);
-  const { Shazam } = require('node-shazam');
+  let Shazam;
+  try { ({ Shazam } = require('node-shazam')); } catch (e) {
+    await new Promise((res, rej) => execFile('npm', ['install', '--no-audit', '--no-fund', 'node-shazam'], { cwd: path.join(__dirname, '..') }, e2 => e2 ? rej(e2) : res()));
+    ({ Shazam } = require('node-shazam'));
+  }
   let buf = await q.download();
   let tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'whatmusic-'));
   let inp = path.join(tmp, 'in'), wav = path.join(tmp, 'clip.wav');
