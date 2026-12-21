@@ -1,14 +1,8 @@
-let fetch = require('node-fetch')
-let handler = async (m, { conn, text }) => {
-try { 
-let img = await fetch(`https://api.botcahx.eu.org/api/random/darkjokes?apikey=${btc}`).then(result => result.buffer())
-await conn.sendFile(m.chat, img, 'file.jpg', wm, m)
-} catch (e) {
-throw `Error ${eror}`
- }
-}
-handler.command = /^(darkjokes)$/i
-handler.tags = ['fun']
-handler.help = ['darkjokes']
-handler.limit = true
-module.exports = handler
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {pick,jokes}=require('../lib/free');
+let handler=async(m)=>{await m.reply(pick(jokes))};
+handler.command = /^(darkjokes)$/i;
+handler.tags = ['fun'];
+handler.help = ['darkjokes'];
+handler.limit = true;
+module.exports=handler;

@@ -1,21 +1,7 @@
-const fetch = require('node-fetch');
-
-let handler = async (m, { text, usedPrefix, command }) => {
-    if (!text) throw `Penggunaan:\n${usedPrefix + command} <teks>\n\nContoh:\n${usedPrefix + command} Jakarta`;
-    try {
-        let res = await fetch(`https://api.botcahx.eu.org/api/tools/cuaca?query=${encodeURIComponent(text)}&apikey=${btc}`);
-        if (!res.ok) throw 'Lokasi tidak ditemukan';
-        let json = await res.json();
-        if (!json.status || json.code !== 200) throw eror;
-        let result = json.result;
-        m.reply(`Lokasi: ${result.location}\nNegara: ${result.country}\nCuaca: ${result.weather}\nSuhu saat ini: ${result.currentTemp}\nSuhu tertinggi: ${result.maxTemp}\nSuhu terendah: ${result.minTemp}\nKelembapan: ${result.humidity}\nAngin: ${result.windSpeed}`);
-    } catch (error) {
-        m.reply('Terjadi error saat mencari informasi cuaca, silakan coba lagi nanti');
-    }
-};
-
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {jget}=require('../lib/free');
+let handler=async(m,{text})=>{let kota=text||'Jakarta';let g=await jget('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(kota)).catch(()=>null);if(!g||!g.results)throw 'Kota tidak ditemukan';let p=g.results[0];let w=await jget(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`);let c=w.current;await m.reply(`Cuaca *${p.name}*\nSuhu: ${c.temperature_2m}°C\nKelembapan: ${c.relative_humidity_2m}%\nAngin: ${c.wind_speed_10m} km/jam`)};
 handler.help = ['cuaca'];
 handler.tags = ['internet'];
 handler.command = /^(cuaca|weather)$/i;
-
-module.exports = handler;
+module.exports=handler;

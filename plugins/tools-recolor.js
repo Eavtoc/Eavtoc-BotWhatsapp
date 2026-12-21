@@ -1,34 +1,9 @@
-const uploadImage = require('../lib/uploadImage');
-const fetch = require("node-fetch");
-let handler = async (m, { 
-conn, 
-usedPrefix, 
-command
- }) => {
-	var q = m.quoted ? m.quoted : m
-	var mime = (q.msg || q).mimetype || q.mediaType || ''
-	if (/image/g.test(mime) && !/webp/g.test(mime)) {
-    await conn.reply(m.chat, wait, m)
-		try {
-			const img = await q.download?.()
-			let out = await uploadImage(img)
-			let old = new Date()
-			let res = await fetch(`https://api.botcahx.eu.org/api/tools/recolor?url=${out}&apikey=${btc}`)
-			let convert = await res.json()
-			let buff = await fetch(convert.result)
-  .then(res => res.buffer())
-			await conn.sendMessage(m.chat, { image: buff, caption: `🍟 *Fetching* : ${((new Date - old) * 1)} ms` }, { quoted: m })
-		} catch (e) {
-			console.log(e)
-			m.reply(`[ ! ] Identifikasi Gagal.`)
-		}
-	} else {
-		m.reply(`Kirim gambar dengan caption *${usedPrefix + command}* atau tag gambar yang sudah dikirim`)
-	}
-};
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const sharp=require('sharp');
+let handler=async(m,{conn})=>{let q=m.quoted?m.quoted:m;let mime=(q.msg||q).mimetype||'';if(!/image/.test(mime))throw 'Reply foto yang mau diwarnai ulang';let media=await q.download();let buf=await sharp(media).tint({r:120,g:170,b:255}).png().toBuffer();await conn.sendFile(m.chat,buf,'recolor.png','',m)};
 handler.help = ['recolor'];
 handler.command = ['recolor'];
 handler.tags = ['maker'];
 handler.premium = false;
 handler.limit = 5;
-module.exports = handler;
+module.exports=handler;

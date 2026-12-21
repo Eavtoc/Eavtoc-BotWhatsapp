@@ -1,21 +1,8 @@
-let fetch = require('node-fetch');
-let handler = async (m, {
- text, 
- usedPrefix, 
- command
- }) => {
-if (!text) throw `Masukkan pertanyaan!\n\n*Contoh:* Siapa presiden Indonesia? `
-try {
-  await m.reply(wait)
-  let res = await (await fetch(`https://api.botcahx.eu.org/api/search/bard-ai?apikey=${btc}&text=${text}`)).json()
-  await m.reply(res.message)
-} catch (err) {
-  console.error(err)
-  throw eror
-}
-}
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {aiText}=require('../lib/free');
+let handler=async(m,{text,usedPrefix,command})=>{if(!text)throw `Contoh: ${usedPrefix+command} halo`;await m.reply(await aiText(text).catch(e=>'AI gratis sedang sibuk, coba lagi sebentar lagi.'))};
 handler.command = handler.help = ['bard','bardai','gemini'];
 handler.tags = ['tools'];
-handler.premium = false
+handler.premium = false;
 handler.limit = true;
-module.exports = handler;
+module.exports=handler;

@@ -1,15 +1,6 @@
-let fetch = require('node-fetch')
-let handler = async (m, { conn, command }) => {
-  let res = await fetch(`https://api.botcahx.eu.org/api/randomgambar/couplepp?apikey=${btc}`)
-  if (res.status != 200) throw await res.text()
-  let json = await res.json()
-  if (!json.status) throw json
-conn.sendFile(m.chat, json.result.female,  'pp.jpg', 'PP Cewenya', m)
-conn.sendFile(m.chat, json.result.male,'pria.jpg',  'PP Cowonya', m)
-
-}
-handler.help = ['ppcp']
-handler.tags = ['internet']
-handler.command = /^ppcp$/i
-
-module.exports = handler
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+let handler=async(m,{conn})=>{let n=Math.floor(Math.random()*1000);await conn.sendFile(m.chat,'https://picsum.photos/seed/cp'+n+'/512/512','pp1.jpg','PP couple 1',m);await conn.sendFile(m.chat,'https://picsum.photos/seed/cp'+(n+1)+'/512/512','pp2.jpg','PP couple 2',m)};
+handler.help = ['ppcp'];
+handler.tags = ['internet'];
+handler.command = /^ppcp$/i;
+module.exports=handler;

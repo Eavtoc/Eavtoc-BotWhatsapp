@@ -21,22 +21,11 @@ global.gcspam = false // Set true/false untuk menutup grup ketika spam (default:
     
 
 
-//INI WAJIB DI ISI!//
-global.btc = 'Eavtoc' 
-//Daftar terlebih dahulu https://api.botcahx.eu.org
-
-//INI OPTIONAL BOLEH DI ISI BOLEH JUGA ENGGA//
-global.lann = 'YOUR_APIKEY_HERE'
-//Daftar https://api.betabotz.eu.org 
-
-//Gausah diganti
-global.APIs = {   
-  btc: 'https://api.botcahx.eu.org'
-}
-
-global.APIKeys = { 
-  'https://api.botcahx.eu.org': global.btc
-}
+// Versi gratis: tidak perlu API key apa pun.
+global.btc=''
+global.lann=''
+global.APIs={}
+global.APIKeys={}
 
 let fs = require('fs')
 let chalk = require('chalk')

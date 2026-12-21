@@ -1,24 +1,8 @@
-const fetch = require('node-fetch');
-const uploader = require('../lib/uploadFile');
-
-let handler = async (m, { conn, usedPrefix, command }) => {
-	let q = m.quoted ? m.quoted : m
-	let mime = (q.msg || q).mimetype || q.mediaType || ''
-	if (/audio/.test(mime)) {
-		let buffer = await q.download()
-		await m.reply(wait)
-		try {
-		let media = await uploader(buffer)
-		let json = await (await fetch(`https://api.botcahx.eu.org/api/tools/audio2video?url=${media}&apikey=${btc}`)).json()		
-        await conn.sendFile(m.chat, json.result, "video.mp4", "*DONE*", m)
-        } catch (err) {
-      throw eror
-    }
- } else throw `Reply audio with command ${usedPrefix + command}`
-}
-handler.help = ['audio2video']
-handler.tags = ['tools']
-handler.command = /^(audio2video)$/i
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const fs=require('fs'),os=require('os'),path=require('path'),{execFile}=require('child_process');
+let handler=async(m,{conn})=>{let q=m.quoted?m.quoted:m;let mime=(q.msg||q).mimetype||'';if(!/audio/.test(mime))throw 'Reply audio yang mau dijadikan video';let media=await q.download();let dir=fs.mkdtempSync(path.join(os.tmpdir(),'a2v-'));let inp=path.join(dir,'in'),out=path.join(dir,'out.mp4');fs.writeFileSync(inp,media);await new Promise((res,rej)=>execFile('ffmpeg',['-y','-f','lavfi','-i','color=c=black:s=720x720:r=25','-i',inp,'-shortest','-c:v','libx264','-c:a','aac',out],e=>e?rej(e):res()));await conn.sendFile(m.chat,fs.readFileSync(out),'audio.mp4','',m)};
+handler.help = ['audio2video'];
+handler.tags = ['tools'];
+handler.command = /^(audio2video)$/i;
 handler.limit = true;
-
-module.exports = handler
+module.exports=handler;

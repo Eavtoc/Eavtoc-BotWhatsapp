@@ -1,46 +1,6 @@
-let axios = require('axios');
-
-let handler = async (m, { conn, text, usedPrefix, command }) => {
-    if (!text) throw `Masukan URL!\n\ncontoh:\n${usedPrefix + command} https://vm.tiktok.com/ZGJAmhSrp/`;    
-    try {
-        if (!text.match(/tiktok/gi) && !text.match(/douyin/gi)) {
-          throw `URL Tidak Ditemukan!`;
-        }
-        m.reply(wait);      
-
-        try {
-            const response = await axios.get(`https://api.botcahx.eu.org/api/dowloader/tiktok?url=${text}&apikey=${btc}`);
-            const res = response.data.result;      
-            var { video, title, title_audio, audio } = res;
-            if (!video[0]) {
-                throw eror
-            }
-            let capt = `乂 *T I K T O K*\n\n`;
-            capt += `◦ *Title* : ${title}\n`;
-            capt += `\n`;   
-                 
-            if (video.length > 1) {
-                for (let v of video) {
-                    await conn.sendFile(m.chat, v, null, capt, m);
-                }
-            } else {
-                await conn.sendFile(m.chat, video[0], null, capt, m);
-            }
-
-            if (!audio[0]) {
-                await conn.reply(m.chat, "_Audio tidak tersedia!_", m);
-            } else {
-                conn.sendMessage(m.chat, { audio: { url: audio[0] }, mimetype: 'audio/mpeg' }, { quoted: m });
-            }
-            return;
-        } catch (e) {
-            throw eror;
-        }
-    } catch (e) {
-        throw eror;
-    }
-};
-
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {jget}=require('../lib/free');
+let handler=async(m,{conn,text,usedPrefix,command})=>{if(!text)throw `Masukkan URL TikTok!\n${usedPrefix+command} https://vm.tiktok.com/...`;await m.reply(global.wait);let j=await jget('https://www.tikwm.com/api/?url='+encodeURIComponent(text)).catch(()=>null);if(!j||j.code!==0)throw 'Gagal mengambil video, periksa URL-nya.';let d=j.data;if(d.images&&d.images.length){for(let img of d.images)await conn.sendFile(m.chat,img,null,d.title||'',m)}else await conn.sendFile(m.chat,d.play,null,d.title||'',m);if(d.music)await conn.sendMessage(m.chat,{audio:{url:d.music},mimetype:'audio/mpeg'},{quoted:m})};
 handler.help = ['tiktok'];
 handler.command = /^(tiktok|tt|tiktokdl|tiktoknowm)$/i;
 handler.tags = ['downloader'];
@@ -52,5 +12,4 @@ handler.admin = false;
 handler.botAdmin = false;
 handler.fail = null;
 handler.private = false;
-
-module.exports = handler;
+module.exports=handler;

@@ -1,15 +1,7 @@
-let fetch = require('node-fetch')
-let handler = async (m, { conn }) => {
-try {
-  let res = await fetch(`https://api.botcahx.eu.org/api/random/motivasi?&apikey=${btc}`);
-  let json = await res.json()
-  conn.reply(m.chat, `―MOTIVASI―\n\n"${json.result}"`,);
-} catch (e) {
-throw `Internal server eror!`
-  }
-}
-handler.help = ['motivasi']
-handler.tags = ['quotes']
-handler.command = /^(motivasi)$/i
-
-module.exports = handler
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {pick,quotes}=require('../lib/free');
+let handler=async(m)=>{await m.reply(pick(quotes.motivasi))};
+handler.help = ['motivasi'];
+handler.tags = ['quotes'];
+handler.command = /^(motivasi)$/i;
+module.exports=handler;

@@ -1,17 +1,7 @@
-let fetch = require('node-fetch');
-
-let handler = async (m, { conn }) => {    
-    try {
-        const response = await fetch(`https://api.botcahx.eu.org/api/wallpaper/cosplay?apikey=${btc}`);
-        const buffer = await response.buffer();
-        conn.sendFile(m.chat, buffer, 'hasil.jpg', 'Random Cosplay', m);
-    } catch (err) {
-        throw eror
-    }
-}
-
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {disabled}=require('../lib/free');
+let handler=disabled('Fitur dewasa dimatikan di versi gratis bot ini.');
 handler.help = handler.command = ['cosplay'];
 handler.tags = ['internet'];
 handler.limit = true;
-
-module.exports = handler;
+module.exports=handler;

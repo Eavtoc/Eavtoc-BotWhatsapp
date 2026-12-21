@@ -1,17 +1,7 @@
-let fetch = require('node-fetch');
-let handler = async (m, { conn }) => {
-  try {
-    conn.reply(m.chat, wait, m)
-    let res = await fetch(`https://api.botcahx.eu.org/api/download/storyanime?apikey=${btc}`);
-    let json = await res.json();
-      conn.sendFile(m.chat, json.result.url, 'anime_story.mp4', "*STORY ANIME*", m);
-  } catch (e) {
-    throw `*Error:* ${eror}`;
-  }
-};
-
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {disabled}=require('../lib/free');
+let handler=disabled('Fitur ini belum ada pengganti gratisnya, jadi dimatikan rapi di versi gratis.');
 handler.help = ['storyanime'];
 handler.tags = ['downloader'];
 handler.command = /^(storyanime)$/i;
-handler.limir = true 
-module.exports = handler;
+module.exports=handler;

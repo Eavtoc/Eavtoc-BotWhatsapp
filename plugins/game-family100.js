@@ -1,52 +1,8 @@
-let fs = require('fs')
-let fetch = require('node-fetch')
-let winScore = 500
-let rewardAmount = 100 
-
-async function handler(m) {
-    conn.family = conn.family ? conn.family : {}
-    let id = m.chat
-    if (id in conn.family) {
-        if (conn.family[id].id !== undefined) return conn.reply(m.chat, 'Masih ada kuis yang belum terjawab di chat ini' + '\nTunggu 3 menit untuk mengakhiri', conn.family[id].msg)
-        delete conn.family[id]
-        throw false
-    }
-    conn.family[id] = {}
-    let src = await (await fetch(`https://api.botcahx.eu.org/api/game/family100-2?apikey=${btc}`)).json()
-    let json = src[Math.floor(Math.random() * src.length)]
-
-    let caption = `
-
- ┌─⊷ *SOAL*
-▢ *Soal:* ${json.soal}
-▢ Terdapat *${json.jawaban.length}* jawaban${json.jawaban.find(v => v.includes(' ')) ? `
-▢ (beberapa jawaban terdapat spasi)
-▢ tunggu 3 menit untuk mengakhiri
-└──────────────
-`: ''}
-
-+${rewardAmount} kredit sosial! tiap jawaban benar
-    `.trim()
-    conn.family[id] = {
-        id,
-        msg: await m.reply(caption),
-        ...json,
-        terjawab: Array.from(json.jawaban, () => false),
-        winScore,
-        rewardAmount, 
-        timeout: setTimeout(() => {
-            if (conn.family[id]) {
-                conn.reply(m.chat, 'Waktu habis! Game berakhir.', conn.family[id].msg)
-                delete conn.family[id]
-            }
-        }, 180000) // 3 minutes
-    }
-}
-handler.help = ['family100']
-handler.tags = ['game']
-handler.group = true
-handler.command = /^family100$/i
-
-module.exports = handler
-
-//danaputra_133
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {pick,family100}=require('../lib/free');
+let handler=async(m,{conn,usedPrefix})=>{conn.game=conn.game||{};let id='family100_'+m.chat;if(id in conn.game){conn.reply(m.chat,'Masih ada soal belum terjawab di chat ini',conn.game[id].msg);throw false}let s=pick(family100);let json={soal:s.soal,jawaban:s.jawaban,terjawab:s.jawaban.map(()=>false)};let caption=`*FAMILY 100*\n${s.soal}\n\nTerdapat *${s.jawaban.length}* jawaban\nBalas soal ini untuk menjawab`;let msg=await conn.reply(m.chat,caption,m);conn.game[id]={msg,json,poin:10000,timeout:setTimeout(()=>{if(conn.game[id])conn.reply(m.chat,'Waktu habis! Jawabannya: '+s.jawaban.join(', '),msg);delete conn.game[id]},120000)}};
+handler.help = ['family100'];
+handler.tags = ['game'];
+handler.group = true;
+handler.command = /^family100$/i;
+module.exports=handler;

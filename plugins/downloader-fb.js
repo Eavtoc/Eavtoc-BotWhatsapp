@@ -1,25 +1,6 @@
-const fetch = require('node-fetch');
-
-let handler = async (m, { conn, args, usedPrefix, command }) => {  
-        if (!args[0]) throw `Gunakan contoh ${usedPrefix}${command} https://www.facebook.com/watch/?v=1393572814172251`;
-        try {
-        const res = await fetch(`https://api.botcahx.eu.org/api/dowloader/fbdown3?url=${args[0]}&apikey=${btc}`);
-        const json = await res.json();
-        let urls = json.result.url.urls;
-        if (!Array.isArray(urls)) {
-            throw `Tidak dapat mendapatkan URL video dari tautan yang diberikan`;
-        }
-        for (let url of urls) {
-            if (url.sd) {
-                conn.sendFile(m.chat, url.sd, 'fb.mp4', `*Facebook Downloader*`, m);
-                break;
-            }
-        }
-    } catch (error) {
-        console.log(error);
-        throw 'Terjadi kesalahan pada saat melakukan proses download';
-    }
-}
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {disabled}=require('../lib/free');
+let handler=disabled('Fitur ini belum ada pengganti gratisnya, jadi dimatikan rapi di versi gratis.');
 handler.help = ['facebook'].map(v => v + ' <url>');
 handler.command = /^(fb|facebook|facebookdl|fbdl|fbdown|dlfb)$/i;
 handler.tags = ['downloader'];
@@ -31,4 +12,4 @@ handler.admin = false;
 handler.botAdmin = false;
 handler.fail = null;
 handler.private = false;
-module.exports = handler;
+module.exports=handler;

@@ -1,17 +1,8 @@
-var axios = require('axios');
-var handler = async (m, { conn }) => {
-try {
-  var response = await axios.get(`https://api.botcahx.eu.org/api/search/gempa?apikey=${btc}`);
-  var dataGempa = response.data.result.result;
-  var caption = `Waktu : ${dataGempa.waktu}\nLintang : ${dataGempa.Lintang}\nBujur : ${dataGempa.Bujur}\nMagnitude : ${dataGempa.Magnitudo}\nKedalaman : ${dataGempa.Kedalaman}\nWilayah : ${dataGempa.Wilayah}`;
-  conn.sendFile(m.chat, dataGempa.image, 'map.png', caption, m);
-} catch(e) {
-  console.log(e);
-  conn.reply(m.chat, 'Terjadi kesalahan saat mengambil data gempa', m);
-}
-};
+// Versi gratis tanpa API key (ditulis ulang dari plugin BotCahx)
+const {jget}=require('../lib/free');
+let handler=async(m,{conn})=>{let j=await jget('https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json');let g=j.Infogempa.gempa;let cap=`*Info Gempa BMKG*\nWaktu: ${g.Tanggal} ${g.Jam}\nLintang: ${g.Lintang}\nBujur: ${g.Bujur}\nMagnitude: ${g.Magnitude}\nKedalaman: ${g.Kedalaman}\nWilayah: ${g.Wilayah}\nPotensi: ${g.Potensi}`;if(g.Shakemap)await conn.sendFile(m.chat,'https://data.bmkg.go.id/DataMKG/TEWS/'+g.Shakemap,'gempa.jpg',cap,m);else await m.reply(cap)};
 handler.command = handler.help = ['infogempa', 'gempa'];
 handler.tags = ['info'];
 handler.premium = false;
 handler.limit = true;
-module.exports = handler;
+module.exports=handler;
