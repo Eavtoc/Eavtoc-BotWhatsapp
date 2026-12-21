@@ -18,6 +18,37 @@ async function clientId() {
   }
   throw new Error('client_id SoundCloud tidak ketemu');
 }
+// Jalur utama: JioSaavn API web publik, tanpa API key. Hanya dipakai kalau
+// judul dan artisnya cocok persis, supaya tidak mengirim lagu yang salah.
+async function downloadFromJioSaavn(title, artist, tmp) {
+  let norm = s => (s || '').toLowerCase().replace(/&quot;|&amp;/g, ' ').replace(/\(feat\.[^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+  let q = encodeURIComponent(`${title} ${artist}`);
+  let j = await (await fetch(`https://www.jiosaavn.com/api.php?__call=search.getResults&q=${q}&_format=json&_marker=0&api_version=4&ctx=web6dot0&p=1&n=10`, { headers: UA })).json();
+  let nt = norm(title), na = norm(artist);
+  let hit = (j.results || []).find(r => {
+    if (norm(r.title) !== nt) return false;
+    let performer = norm((r.subtitle || '').split(' - ')[0]);
+    return na && (performer.includes(na) || na.includes(performer.split(',')[0].trim()));
+  });
+  if (!hit || !hit.more_info || !hit.more_info.encrypted_media_url) return null;
+  let DES;
+  try { DES = require('des.js'); } catch (e) {
+    await new Promise((res, rej) => execFile('npm', ['install', '--no-save', '--no-audit', '--no-fund', 'des.js'], { cwd: path.join(__dirname, '..') }, e2 => e2 ? rej(e2) : res()));
+    DES = require('des.js');
+  }
+  let decipher = DES.DES.create({ type: 'decrypt', key: Buffer.from('38346591', 'utf8') });
+  let dec = Buffer.concat([Buffer.from(decipher.update(Buffer.from(hit.more_info.encrypted_media_url, 'base64'))), Buffer.from(decipher.final())]).toString('utf8').replace(/[\x00-\x08\x0e-\x1f]/g, '').trim();
+  if (!/^https?:\/\//.test(dec)) return null;
+  let url = hit.more_info['320kbps'] === 'true' ? dec.replace('_96', '_320').replace('_160', '_320') : dec;
+  let resp = await fetch(url, { headers: UA });
+  if (!resp.ok) return null;
+  let buf = Buffer.from(await resp.arrayBuffer());
+  if (buf.length < 500000) return null;
+  let inp = path.join(tmp, 'saavn-in'), out = path.join(tmp, 'lagu.mp3');
+  fs.writeFileSync(inp, buf);
+  await new Promise((res, rej) => execFile('ffmpeg', ['-y', '-v', 'error', '-i', inp, '-vn', '-codec:a', 'libmp3lame', '-b:a', '192k', out], { timeout: 180000 }, e => e ? rej(e) : res()));
+  return { out, track: hit };
+}
 async function downloadFromSoundCloud(title, artist, tmp) {
   let cid = await clientId();
   let q = encodeURIComponent(`${title} ${artist}`);
@@ -82,17 +113,12 @@ let handler = async (m, { conn }) => {
     let t = r.track;
     await m.reply(`Judul: ${t.title}\nArtis: ${t.subtitle}\nShazam: ${t.url || '-'}\n\nMencari audionya...`);
     let got = null;
-    try { got = await downloadFromSoundCloud(t.title, t.subtitle, tmp); } catch (e) {}
+    try { got = await downloadFromJioSaavn(t.title, t.subtitle, tmp); } catch (e) {}
+    if (!got) try { got = await downloadFromSoundCloud(t.title, t.subtitle, tmp); } catch (e) {}
     if (got) {
       await conn.sendFile(m.chat, got.out, `${t.title} - ${t.subtitle}.mp3`, `*${t.title}*\n${t.subtitle}`, m);
     } else {
-      let sp = null;
-      try { sp = await spotifyPreview(t.title, t.subtitle); } catch (e) {}
-      if (sp) {
-        await conn.sendFile(m.chat, sp.preview, sp.title + '.mp3', `*${sp.title}*${sp.artist ? '\n' + sp.artist : ''}\nPreview 30 detik (audionya tidak ketemu di SoundCloud)${sp.url ? '\n' + sp.url : ''}`, m);
-      } else {
-        await m.reply(`Audionya tidak ketemu di SoundCloud, preview Spotify-nya juga tidak ketemu. Coba cari manual: ${t.title} - ${t.subtitle}`);
-      }
+      await m.reply(`Versi full-nya tidak ketemu di web gratis. Judulnya: ${t.title} - ${t.subtitle}`);
     }
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
