@@ -932,7 +932,7 @@ module.exports = {
             let _user = global.db.data && global.db.data.users && global.db.data.users[m.sender]
 
             let senderIds = [m.sender, m.key && m.key.remoteJidAlt, m.key && m.key.participantAlt].filter(Boolean).map(v => conn.decodeJid(v))
-            let isROwner = [global.conn.user.jid, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').some(v => senderIds.includes(v))
+            let isROwner = (global.ownerLid || []).includes(m.sender) || [global.conn.user.jid, ...global.owner].map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').some(v => senderIds.includes(v))
             let isOwner = isROwner || m.fromMe
             let isMods = isOwner || global.mods.map(v => v.replace(/[^0-9]/g, '') + '@s.whatsapp.net').some(v => senderIds.includes(v))
             let isPrems = isROwner || (db.data.users[m.sender].premiumTime > 0 || db.data.users[m.sender].premium)

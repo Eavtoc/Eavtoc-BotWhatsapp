@@ -1,4 +1,5 @@
-global.owner = ['6285174137427','62895605607575']  
+global.owner = ['6285174137427','62895605607575']
+global.ownerLid = ['62213020717098@lid']  
 global.mods = ['6285174137427'] 
 global.prems = ['6285174137427']
 global.nameowner = 'Eavtoc'
