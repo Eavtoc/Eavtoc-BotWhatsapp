@@ -119,23 +119,7 @@ let handler = async (m, { conn, usedPrefix: _p, args = [], command }) => {
             let text = menuList.replace(new RegExp(`%(${Object.keys(replace).sort((a, b) => b.length - a.length).join`|`})`, 'g'), 
                 (_, name) => '' + replace[name])
 
-            await conn.relayMessage(m.chat, {
-            extendedTextMessage:{
-                text: text, 
-                contextInfo: {
-                    mentionedJid: [m.sender],
-                    externalAdReply: {
-                        title: date,
-                        mediaType: 1,
-                        previewType: 0,
-                        renderLargerThumbnail: true,
-                        thumbnailUrl: 'https://files.catbox.moe/9nmbwn.png',
-                        sourceUrl: 'https://whatsapp.com/channel/0029VacaP6lKbYMVGN3RkJ0x'
-                    }
-                }, 
-                mentions: [m.sender]
-            }
-        }, {})
+            await conn.sendMessage(m.chat, { image: require('fs').readFileSync('./menu-logo.png'), caption: text, mentions: [m.sender] }, { quoted: m })
             return
         }
 
@@ -192,23 +176,7 @@ let handler = async (m, { conn, usedPrefix: _p, args = [], command }) => {
         let text = menuCategory.replace(new RegExp(`%(${Object.keys(replace).sort((a, b) => b.length - a.length).join`|`})`, 'g'), 
             (_, name) => '' + replace[name])
 
-        await conn.relayMessage(m.chat, {
-            extendedTextMessage:{
-                text: text, 
-                contextInfo: {
-                    mentionedJid: [m.sender],
-                    externalAdReply: {
-                        title: date,
-                        mediaType: 1,
-                        previewType: 0,
-                        renderLargerThumbnail: true,
-                        thumbnailUrl: 'https://files.catbox.moe/9nmbwn.png',
-                        sourceUrl: 'https://whatsapp.com/channel/0029VacaP6lKbYMVGN3RkJ0x'
-                    }
-                }, 
-                mentions: [m.sender]
-            }
-        }, {})
+        await conn.sendMessage(m.chat, { image: require('fs').readFileSync('./menu-logo.png'), caption: text, mentions: [m.sender] }, { quoted: m })
     } catch (e) {
         conn.reply(m.chat, 'Maaf, menu sedang error', m)
         console.error(e)
