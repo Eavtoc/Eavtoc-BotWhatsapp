@@ -22,7 +22,6 @@ let handler = async (m, {
 				let paus = Math.floor(Math.random() * 2);
 				let kepiting = Math.floor(Math.random() * 27);
 
-				let imageUrl = 'https://files.catbox.moe/4xsiwo.jpg';
 				let totalCatch = nila + bawal + ikan + lele + udang + paus + kepiting;
 
 				let mcng = `•  *Hasil Mancing:*
@@ -36,7 +35,7 @@ let handler = async (m, {
 ◦  🦀 Kepiting: ${kepiting}`;
 
 				setTimeout(() => {
-					conn.sendFile(m.chat, imageUrl, 'mancing.jpg', mcng, m);
+					conn.reply(m.chat, mcng, m);
 				}, 28000);
 				setTimeout(() => {
 					conn.reply(m.chat, `umpan di makan ikan!!, kamu tarik pancing nya!`, m)
