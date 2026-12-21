@@ -50,7 +50,7 @@ async function downloadFromSoundCloud(title, artist, tmp) {
   let q = encodeURIComponent(title);
   let j = await (await fetch(`https://api-v2.soundcloud.com/search/tracks?q=${q}&client_id=${cid}&limit=10`)).json();
   let norm0 = s => (s || '').toLowerCase().replace(/\(feat\.[^)]*\)/g,' ').replace(/[^a-z0-9]+/g, ' ').trim();
-  let tracks = (j.collection || []).filter(t => t.kind === 'track' && t.duration <= 15 * 60 * 1000 && norm0(t.title).includes(norm0(title)));
+  let tracks = (j.collection || []).filter(t => t.kind === 'track' && t.duration >= 60 * 1000 && t.duration <= 15 * 60 * 1000 && norm0(t.title).includes(norm0(title)));
   if (!tracks.length) return null;
   let norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
   let nt = norm(title), na = norm(artist);
@@ -73,7 +73,7 @@ async function downloadFromSoundCloud(title, artist, tmp) {
 async function downloadFromAudius(title, artist, tmp) {
   let norm = s => (s || '').toLowerCase().replace(/\(feat\.[^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
   let j = await (await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query=' + encodeURIComponent(title) + '&app_name=eavtoc', { headers: UA })).json();
-  let hit = (j.data || []).find(t => norm(t.title) === norm(title) && t.duration > 30 && t.duration <= 900);
+  let hit = (j.data || []).find(t => norm(t.title) === norm(title) && t.duration >= 60 && t.duration <= 900);
   if (!hit) return null;
   let resp = await fetch(`https://discoveryprovider.audius.co/v1/tracks/${hit.id}/stream?app_name=eavtoc`, { headers: UA });
   if (!resp.ok) return null;
