@@ -41,6 +41,26 @@ async function downloadFromSoundCloud(title, artist, tmp) {
   }
   return null;
 }
+async function itunesPreview(title, artist) {
+  let q = encodeURIComponent(title + ' ' + artist);
+  let j = await (await fetch('https://itunes.apple.com/search?term=' + q + '&media=music&limit=5')).json();
+  let r = (j.results || []).find(x => x.previewUrl);
+  if (!r) return null;
+  return { preview: r.previewUrl, id: null, title: r.trackName || title, artist: r.artistName || artist, url: r.trackViewUrl || '' };
+}
+async function spotifyPreview(title, artist) {
+  let q = encodeURIComponent('site:open.spotify.com/track ' + title + ' ' + artist);
+  let html = await (await fetch('https://lite.duckduckgo.com/lite/?q=' + q, { headers: UA })).text();
+  let found = (html.match(/open\.spotify\.com\/track\/[A-Za-z0-9]+/) || [])[0] || '';
+  let id = (found.match(/track\/([A-Za-z0-9]+)/) || [])[1];
+  if (!id) return itunesPreview(title, artist);
+  let embed = await (await fetch('https://open.spotify.com/embed/track/' + id, { headers: UA })).text();
+  let preview = (embed.match(/"audioPreview":\{"url":"([^"]+)"/) || [])[1];
+  if (!preview) return itunesPreview(title, artist);
+  let sTitle = (embed.match(/"name":"([^"]+)","duration_ms"/) || embed.match(/<title>([^<]+)<\/title>/) || [])[1] || title;
+  let sArtist = (embed.match(/"artists":\[\{"name":"([^"]+)"/) || [])[1] || artist;
+  return { preview, id, title: sTitle, artist: sArtist, url: 'https://open.spotify.com/track/' + id };
+}
 let handler = async (m, { conn }) => {
   let q = m.quoted ? m.quoted : m;
   let mime = (q.msg || q).mimetype || '';
@@ -66,7 +86,13 @@ let handler = async (m, { conn }) => {
     if (got) {
       await conn.sendFile(m.chat, got.out, `${t.title} - ${t.subtitle}.mp3`, `*${t.title}*\n${t.subtitle}`, m);
     } else {
-      await m.reply(`Audionya tidak ketemu di SoundCloud. Coba ambil preview-nya:\n.spotify ${t.title} ${t.subtitle}`);
+      let sp = null;
+      try { sp = await spotifyPreview(t.title, t.subtitle); } catch (e) {}
+      if (sp) {
+        await conn.sendFile(m.chat, sp.preview, sp.title + '.mp3', `*${sp.title}*${sp.artist ? '\n' + sp.artist : ''}\nPreview 30 detik (audionya tidak ketemu di SoundCloud)${sp.url ? '\n' + sp.url : ''}`, m);
+      } else {
+        await m.reply(`Audionya tidak ketemu di SoundCloud, preview Spotify-nya juga tidak ketemu. Coba cari manual: ${t.title} - ${t.subtitle}`);
+      }
     }
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
