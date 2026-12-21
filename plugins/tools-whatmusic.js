@@ -22,14 +22,10 @@ async function clientId() {
 // judul dan artisnya cocok persis, supaya tidak mengirim lagu yang salah.
 async function downloadFromJioSaavn(title, artist, tmp) {
   let norm = s => (s || '').toLowerCase().replace(/&quot;|&amp;/g, ' ').replace(/\(feat\.[^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
-  let q = encodeURIComponent(`${title} ${artist}`);
+  let q = encodeURIComponent(title);
   let j = await (await fetch(`https://www.jiosaavn.com/api.php?__call=search.getResults&q=${q}&_format=json&_marker=0&api_version=4&ctx=web6dot0&p=1&n=10`, { headers: UA })).json();
   let nt = norm(title), na = norm(artist);
-  let hit = (j.results || []).find(r => {
-    if (norm(r.title) !== nt) return false;
-    let performer = norm((r.subtitle || '').split(' - ')[0]);
-    return na && (performer.includes(na) || na.includes(performer.split(',')[0].trim()));
-  });
+  let hit = (j.results || []).find(r => norm(r.title) === nt);
   if (!hit || !hit.more_info || !hit.more_info.encrypted_media_url) return null;
   let DES;
   try { DES = require('des.js'); } catch (e) {
@@ -51,9 +47,10 @@ async function downloadFromJioSaavn(title, artist, tmp) {
 }
 async function downloadFromSoundCloud(title, artist, tmp) {
   let cid = await clientId();
-  let q = encodeURIComponent(`${title} ${artist}`);
+  let q = encodeURIComponent(title);
   let j = await (await fetch(`https://api-v2.soundcloud.com/search/tracks?q=${q}&client_id=${cid}&limit=10`)).json();
-  let tracks = (j.collection || []).filter(t => t.kind === 'track' && t.duration <= 15 * 60 * 1000);
+  let norm0 = s => (s || '').toLowerCase().replace(/\(feat\.[^)]*\)/g,' ').replace(/[^a-z0-9]+/g, ' ').trim();
+  let tracks = (j.collection || []).filter(t => t.kind === 'track' && t.duration <= 15 * 60 * 1000 && norm0(t.title).includes(norm0(title)));
   if (!tracks.length) return null;
   let norm = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
   let nt = norm(title), na = norm(artist);
@@ -69,6 +66,40 @@ async function downloadFromSoundCloud(title, artist, tmp) {
     let out = path.join(tmp, 'lagu.mp3');
     await new Promise((res, rej) => execFile('ffmpeg', ['-y', '-v', 'error', '-i', stream.url, '-vn', '-codec:a', 'libmp3lame', '-b:a', '128k', out], { timeout: 180000 }, e => e ? rej(e) : res()));
     return { out, track };
+  }
+  return null;
+}
+
+async function downloadFromAudius(title, artist, tmp) {
+  let norm = s => (s || '').toLowerCase().replace(/\(feat\.[^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+  let j = await (await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query=' + encodeURIComponent(title) + '&app_name=eavtoc', { headers: UA })).json();
+  let hit = (j.data || []).find(t => norm(t.title) === norm(title) && t.duration > 30 && t.duration <= 900);
+  if (!hit) return null;
+  let resp = await fetch(`https://discoveryprovider.audius.co/v1/tracks/${hit.id}/stream?app_name=eavtoc`, { headers: UA });
+  if (!resp.ok) return null;
+  let buf = Buffer.from(await resp.arrayBuffer());
+  if (buf.length < 500000) return null;
+  let inp = path.join(tmp, 'audius-in'), out = path.join(tmp, 'lagu.mp3');
+  fs.writeFileSync(inp, buf);
+  await new Promise((res, rej) => execFile('ffmpeg', ['-y', '-v', 'error', '-i', inp, '-vn', '-codec:a', 'libmp3lame', '-b:a', '128k', out], { timeout: 180000 }, e => e ? rej(e) : res()));
+  return { out, track: hit };
+}
+async function downloadFromArchive(title, artist, tmp) {
+  let norm = s => (s || '').toLowerCase().replace(/\(feat\.[^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+  let q = encodeURIComponent(`title:("${title.replace(/\(feat\.[^)]*\)/i, '').trim()}") AND mediatype:(audio)`);
+  let j = await (await fetch(`https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title,creator&rows=10&output=json`, { headers: UA })).json();
+  for (let doc of ((j.response && j.response.docs) || [])) {
+    if (norm(doc.title) !== norm(title)) continue;
+    let meta = await (await fetch(`https://archive.org/metadata/${doc.identifier}`, { headers: UA })).json();
+    let file = (meta.files || []).find(f => /\.mp3$/i.test(f.name || '') && Number(f.size || 0) > 500000);
+    if (!file) continue;
+    let resp = await fetch(`https://archive.org/download/${doc.identifier}/${encodeURIComponent(file.name)}`, { headers: UA });
+    if (!resp.ok) continue;
+    let buf = Buffer.from(await resp.arrayBuffer());
+    if (buf.length < 500000) continue;
+    let out = path.join(tmp, 'lagu.mp3');
+    fs.writeFileSync(out, buf);
+    return { out, track: doc };
   }
   return null;
 }
@@ -115,6 +146,8 @@ let handler = async (m, { conn }) => {
     let got = null;
     try { got = await downloadFromJioSaavn(t.title, t.subtitle, tmp); } catch (e) {}
     if (!got) try { got = await downloadFromSoundCloud(t.title, t.subtitle, tmp); } catch (e) {}
+    if (!got) try { got = await downloadFromAudius(t.title, t.subtitle, tmp); } catch (e) {}
+    if (!got) try { got = await downloadFromArchive(t.title, t.subtitle, tmp); } catch (e) {}
     if (got) {
       await conn.sendFile(m.chat, got.out, `${t.title} - ${t.subtitle}.mp3`, `*${t.title}*\n${t.subtitle}`, m);
     } else {
